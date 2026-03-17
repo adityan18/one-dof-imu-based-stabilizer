@@ -93,7 +93,23 @@ typedef struct __attribute__((packed))
     float gz;
 } mpu6050_processed_data_t;
 
-mpu6050_status_t         pid_mpu6050_Init(void);
+/**
+ * @brief Initializes the MPU6050 sensor and PID controller.
+ *
+ * @return mpu6050_status_t Status code indicating success or error during initialization.
+ *                           Check status enum for specific error codes.
+ */
+mpu6050_status_t pid_mpu6050_Init(void);
+
+/**
+ * @brief Processes raw sensor data from MPU6050 and applies PID filtering.
+ *
+ * @param raw_data Structure containing raw sensor readings
+ *                 from accelerometer and gyroscope axes.
+ *
+ * @return mpu6050_processed_data_t Structure containing processed and filtered
+ *                                   sensor data after PID correction.
+ */
 mpu6050_processed_data_t pid_mpu6050_ProcessRawSensorData(mpu6050_raw_data_t raw_data);
 
 #endif /* PID_MPU6050 */

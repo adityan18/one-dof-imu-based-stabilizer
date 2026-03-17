@@ -8,6 +8,7 @@
 mpu6050_fsel_t af_sel = FSEL0; /* Default Accelerometer Full Scale Selection */
 mpu6050_fsel_t gf_sel = FSEL0; /* Default Gyroscope Full Scale Selection */
 
+/* Accelerometer Sensitivity LUT */
 float accel_sensitivity[] = {
     AF_SEL_FSEL0_SENSE,
     AF_SEL_FSEL1_SENSE,
@@ -15,6 +16,7 @@ float accel_sensitivity[] = {
     AF_SEL_FSEL3_SENSE,
 };
 
+/* Gyroscope Sensitivity LUT */
 float gyro_sensitivity[] = {
     GF_SEL_FSEL0_SENSE,
     GF_SEL_FSEL1_SENSE,
@@ -28,12 +30,69 @@ static osEventFlagsId_t mpu6050_sample_sensor_data_thread_event_flags_id;
 extern osMessageQueueId_t sensor_to_actuator_raw_queue;
 /************************ P R O T O T Y P E ************************/
 
+/**
+ * @brief Initialize I2C communication for MPU6050 sensor
+ *
+ * @return mpu6050_status_t Status of I2C setup operation
+ *         MPU6050_OK I2C initialization successful
+ *         MPU6050_ERROR I2C initialization failed
+ */
 static mpu6050_status_t mpu6050_SetupI2C(void);
+
+/**
+ * @brief Verify MPU6050 device identity using WHO_AM_I register
+ *
+ * @return mpu6050_status_t Status of WHO_AM_I check
+ *          MPU6050_OK Device identity verified
+ *          MPU6050_ERROR Invalid device ID or communication error
+ */
 static mpu6050_status_t mpu6050_WhoAmICheck(void);
+
+/**
+ * @brief I2C callback handler for asynchronous I2C events
+ *
+ * @param[in] event I2C event flags indicating the type of event that occurred
+ */
 static void mpu6060_I2CCallback(uint32_t event);
+
+/**
+ * @brief Configure MPU6050 sensor settings including full-scale range
+ *
+ * @param[in] sensor Sensor type to configure (accelerometer, gyroscope, etc.)
+ * @param[in] fsel Full-scale selection range for the specified sensor
+ *
+ * @return mpu6050_status_t Status of sensor configuration
+ *          MPU6050_OK Sensor configured successfully
+ *          MPU6050_ERROR Configuration failed
+ */
 static mpu6050_status_t mpu6050_ConfigureSensor(mpu6050_sensor_t sensor, mpu6050_fsel_t fsel);
+
+/**
+ * @brief Configure MPU6050 power management settings
+ *
+ * @param[in] pwr_cfg Power configuration byte containing sleep mode and clock source settings
+ *
+ * @return mpu6050_status_t Status of power configuration
+            MPU6050_OK Power settings applied successfully
+            MPU6050_ERROR Power configuration failed
+ */
 static mpu6050_status_t mpu6050_ConfigurePwr(uint8_t pwr_cfg);
+
+/**
+ * @brief Task for reading sensor data from MPU6050 at regular intervals
+ *
+ * @param[in] arg Task argument (typically NULL or task-specific context)
+ *
+ */
 static void mpu6050_ReadSensorDataTask(void *arg);
+
+/**
+ * @brief Initialize RTOS components for MPU6050 sensor operations
+ *
+ * @return bool Initialization status
+ *          true RTOS initialization successful
+ *          false RTOS initialization failed
+ */
 static bool mpu6060_RtosInit(void);
 
 /************************ P U B L I C  F U N C T I O N S ************************/

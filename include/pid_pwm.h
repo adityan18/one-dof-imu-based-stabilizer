@@ -22,6 +22,12 @@ typedef struct
     uint32_t pwm_min;
 } pid_controller_params_t;
 
+/**
+ * @brief Initializes the PID PWM controller.
+ *
+ * @return true if initialization was successful, false otherwise.
+ *
+ */
 bool pid_pwm_Init(void);
 
 #endif /* PID_PWM */

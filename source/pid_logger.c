@@ -12,8 +12,19 @@ static osEventFlagsId_t uart_logger_thread_event_flags_id;
 static osThreadId_t pid_logger_log_processed_data_thread_id;
 
 /************************ P R O T O T Y P E ************************/
-
+/**
+ * @brief osThread used to log processed sensor data
+ *
+ * @param [in] arg osThread Argument
+ *
+ */
 static void logger_LogProcessedDataThread(void *arg);
+
+/**
+ * @brief UART1 Event Callback
+ *
+ * @param event UART ISR Event
+ */
 static void logger_UartCallback(uint32_t event);
 
 /************************ P U B L I C  F U N C T I O N S ************************/
@@ -65,7 +76,7 @@ static void logger_LogProcessedDataThread(void *arg)
             /* Transmit the processed sensor data over UART */
             mpu6050_processed_data_t data = processed_queue_data.processed_sensor_data;
             (void)memcpy(&buffer[0u], &data, sizeof(data));
-            buffer[24] = '\n'; 
+            buffer[24] = '\n';
             Driver_USART1.Send(buffer, sizeof(buffer));
             uint32_t os_flags = osEventFlagsWait(uart_logger_thread_event_flags_id,
                                                  LOGGER_UART_TRANSFER_COMPLETE_FLAG | LOGGER_UART_TRANSFER_ERROR_FLAG,
@@ -90,4 +101,5 @@ void logger_UartCallback(uint32_t event)
 			break;
 		}
     }
+    /* clang-format on */
 }

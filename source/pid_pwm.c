@@ -25,9 +25,36 @@ pid_controller_params_t pid_params = {
 };
 
 /************************ P R O T O T Y P E ************************/
+/**
+ * @brief Thread function for PID PWM signal generation
+ *
+ * @param arg[in] arg Pointer to thread arguments
+ *
+ */
 static void pid_pwm_GenerateThread(void *arg);
+
+/**
+ * @brief Generates PWM signal based on PID controller output
+ *
+ * @param [in] params Pointer to PID controller parameters
+ * @param [in] processed_data Pointer to processed MPU6050 sensor data
+ *
+ * @return uint32_t PWM signal value
+ */
 static uint32_t pid_pwm_GeneratePwmSignal(pid_controller_params_t *params, mpu6050_processed_data_t *processed_data);
+
+/**
+ * @brief Initializes the PWM module and related hardware
+ *
+ */
 static void pwm_Initialize(void);
+
+/**
+ * @brief Sets the PWM signal with the specified duty cycle value
+ *
+ * @param pwm_signal PWM signal value to be set
+ *
+ */
 static void pwm_SetPwmSignal(uint32_t pwm_signal);
 
 /************************ P U B L I C  F U N C T I O N S ************************/
@@ -97,23 +124,29 @@ static void pid_pwm_GenerateThread(void *arg)
             };
             (void)osMessageQueuePut(sensor_to_actuator_processed_queue, &processed_queue_data, NULL, 0u);
             /* Generate PWM signal based on the processed sensor data */
-           uint32_t pwm_signal = pid_pwm_GeneratePwmSignal(&pid_params, &processed_data);
-           pwm_SetPwmSignal(pwm_signal);
+            uint32_t pwm_signal = pid_pwm_GeneratePwmSignal(&pid_params, &processed_data);
+            pwm_SetPwmSignal(pwm_signal);
         }
     }
 }
 
 static uint32_t pid_pwm_GeneratePwmSignal(pid_controller_params_t *params, mpu6050_processed_data_t *processed_data)
 {
+    /* Calculate pitch angle from accelerometer data using arctangent of Y and Z axes */
     float theta_acc = atan2f(processed_data->ay, processed_data->az) * (180.0f / M_PI);
 
+    /* Apply complementary filter to combine accelerometer angle with gyroscope integration for stable angle estimation
+     */
     params->theta =
         params->alpha * (params->theta + processed_data->gx * params->t_s) + (1.0f - params->alpha) * theta_acc;
 
+    /* Compute PID error term using proportional gain on angle and derivative gain on angular velocity */
     float error = ((params->k_p * params->theta) + (params->k_d * (processed_data->gx)));
 
+    /* Calculate PWM signal by adding error to mid-point PWM value */
     float pwm_signal = params->pwm_mid + error;
 
+    /* Clamp PWM signal to ensure it stays within minimum and maximum allowed bounds */
     if (pwm_signal > params->pwm_max)
     {
         pwm_signal = params->pwm_max;
@@ -128,5 +161,6 @@ static uint32_t pid_pwm_GeneratePwmSignal(pid_controller_params_t *params, mpu60
 
 static void pwm_SetPwmSignal(uint32_t pwm_signal)
 {
+    /* Update TIM3 to account for new PWM duty cycle */
     TIM3->CCR1 = pwm_signal;
 }
