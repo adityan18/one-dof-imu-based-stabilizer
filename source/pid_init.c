@@ -75,10 +75,10 @@ static void init_Clock(void)
         ;
 
     /* Configure PLL */
-    RCC->PLLCFGR = (25 << RCC_PLLCFGR_PLLM_Pos) |  /* PLLM = 25 */
-                   (336 << RCC_PLLCFGR_PLLN_Pos) | /* PLLN = 336 */
-                   (1 << RCC_PLLCFGR_PLLP_Pos) |   /* PLLP = 4 (00=2, 01=4) */
-                   RCC_PLLCFGR_PLLSRC_HSE;         /* HSE as source */
+    RCC->PLLCFGR = (CLK_PLLM << RCC_PLLCFGR_PLLM_Pos) | /* PLLM = 25 */
+                   (CLK_PLLN << RCC_PLLCFGR_PLLN_Pos) | /* PLLN = 336 */
+                   (CLK_PLLP << RCC_PLLCFGR_PLLP_Pos) | /* PLLP = 4 (00=2, 01=4) */
+                   RCC_PLLCFGR_PLLSRC_HSE;              /* HSE as source */
 
     /* Enable PLL */
     RCC->CR |= RCC_CR_PLLON;
@@ -86,7 +86,7 @@ static void init_Clock(void)
         ;
 
     /* Configure Flash latency (VERY IMPORTANT) */
-    FLASH->ACR = FLASH_ACR_ICEN | FLASH_ACR_DCEN | FLASH_ACR_LATENCY_2WS; // 84MHz requires 2 wait states
+    FLASH->ACR = FLASH_ACR_ICEN | FLASH_ACR_DCEN | FLASH_ACR_LATENCY_2WS; /* 84MHz requires 2 wait states */
 
     /* Set prescalers */
     RCC->CFGR |= RCC_CFGR_HPRE_DIV1;  /* AHB = 84 MHz */

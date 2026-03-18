@@ -43,7 +43,7 @@ bool pid_logger_Init(void)
     {
         return false;
     }
-    else if (Driver_USART1.Control(usart_control_flags, 921600) != ARM_DRIVER_OK)
+    else if (Driver_USART1.Control(usart_control_flags, UART_BAUDRATE) != ARM_DRIVER_OK)
     {
         return false;
     }

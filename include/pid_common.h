@@ -5,6 +5,9 @@
 
 #include <cmsis_os2.h>
 
+#define CLK_PLLM 25u
+#define CLK_PLLN 336u
+#define CLK_PLLP 1u
 
 typedef struct
 {
