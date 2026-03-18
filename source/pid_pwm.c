@@ -9,7 +9,7 @@
 /************************ D A T A ************************/
 
 extern osMessageQueueId_t sensor_to_actuator_raw_queue;       /* message queue id */
-extern osMessageQueueId_t sensor_to_actuator_processed_queue; /* event logger queue */
+extern osMessageQueueId_t control_to_logger_processed_queue; /* event logger queue */
 
 osThreadId_t mpu6050_sample_sensor_data_thread_id;
 
@@ -31,7 +31,7 @@ pid_controller_params_t pid_params = {
  * @param arg[in] arg Pointer to thread arguments
  *
  */
-static void pid_pwm_GenerateThread(void *arg);
+static void pwm_GenerateThread(void *arg);
 
 /**
  * @brief Generates PWM signal based on PID controller output
@@ -41,7 +41,7 @@ static void pid_pwm_GenerateThread(void *arg);
  *
  * @return uint32_t PWM signal value
  */
-static uint32_t pid_pwm_GeneratePwmSignal(pid_controller_params_t *params, mpu6050_processed_data_t *processed_data);
+static uint32_t pwm_GeneratePwmSignal(pid_controller_params_t *params, mpu6050_processed_data_t *processed_data);
 
 /**
  * @brief Initializes the PWM module and related hardware
@@ -65,12 +65,11 @@ bool pid_pwm_Init(void)
     pwm_Initialize();
 
     osThreadAttr_t thread_attr = {
-        .name = "pid_pwm_generate_thread",
         .priority = osPriorityNormal,
         .stack_size = 512 * 4,
     };
 
-    mpu6050_sample_sensor_data_thread_id = osThreadNew(pid_pwm_GenerateThread, NULL, &thread_attr);
+    mpu6050_sample_sensor_data_thread_id = osThreadNew(pwm_GenerateThread, NULL, &thread_attr);
 
     return true;
 }
@@ -105,7 +104,7 @@ static void pwm_Initialize(void)
     TIM3->CCR1 = SERVO_PWM_MID;
 }
 
-static void pid_pwm_GenerateThread(void *arg)
+static void pwm_GenerateThread(void *arg)
 {
     (void)arg;
 
@@ -118,19 +117,21 @@ static void pid_pwm_GenerateThread(void *arg)
         {
             /* Process the raw sensor data to get acceleration and gyroscope values */
             mpu6050_processed_data_t processed_data = pid_mpu6050_ProcessRawSensorData(raw_queue_data.sensor_data);
+            /* Generate PWM signal based on the processed sensor data */
+            uint32_t pwm_signal = pwm_GeneratePwmSignal(&pid_params, &processed_data);
+            pwm_SetPwmSignal(pwm_signal);
+            /* Queue to Logger */
             pid_sensor_data_queue_t processed_queue_data = {
                 .index = raw_queue_data.index,
                 .processed_sensor_data = processed_data,
+                .duty_cycle = pwm_signal,
             };
-            (void)osMessageQueuePut(sensor_to_actuator_processed_queue, &processed_queue_data, NULL, 0u);
-            /* Generate PWM signal based on the processed sensor data */
-            uint32_t pwm_signal = pid_pwm_GeneratePwmSignal(&pid_params, &processed_data);
-            pwm_SetPwmSignal(pwm_signal);
+            (void)osMessageQueuePut(control_to_logger_processed_queue, &processed_queue_data, NULL, 0u);
         }
     }
 }
 
-static uint32_t pid_pwm_GeneratePwmSignal(pid_controller_params_t *params, mpu6050_processed_data_t *processed_data)
+static uint32_t pwm_GeneratePwmSignal(pid_controller_params_t *params, mpu6050_processed_data_t *processed_data)
 {
     /* Calculate pitch angle from accelerometer data using arctangent of Y and Z axes */
     float theta_acc = atan2f(processed_data->ay, processed_data->az) * (180.0f / M_PI);

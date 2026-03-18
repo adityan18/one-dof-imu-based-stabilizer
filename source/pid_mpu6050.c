@@ -84,7 +84,7 @@ static mpu6050_status_t mpu6050_ConfigurePwr(uint8_t pwr_cfg);
  * @param[in] arg Task argument (typically NULL or task-specific context)
  *
  */
-static void mpu6050_ReadSensorDataTask(void *arg);
+static void mpu6050_ReadSensorDataThread(void *arg);
 
 /**
  * @brief Initialize RTOS components for MPU6050 sensor operations
@@ -120,7 +120,6 @@ mpu6050_status_t pid_mpu6050_Init(void)
     {
         status = MPU6050_ERROR;
     }
-
     else if (mpu6060_RtosInit() != true)
     {
         status = MPU6050_RTOS_ERROR;
@@ -303,7 +302,7 @@ static mpu6050_status_t mpu6050_ConfigurePwr(uint8_t pwr_cfg)
 static bool mpu6060_RtosInit(void)
 {
     bool thread_creation_successful = false;
-    mpu6050_sample_sensor_data_thread_id = osThreadNew(mpu6050_ReadSensorDataTask, NULL, NULL);
+    mpu6050_sample_sensor_data_thread_id = osThreadNew(mpu6050_ReadSensorDataThread, NULL, NULL);
     if (mpu6050_sample_sensor_data_thread_id != NULL)
     {
         thread_creation_successful = true;
@@ -316,7 +315,7 @@ static bool mpu6060_RtosInit(void)
     return thread_creation_successful;
 }
 
-static void mpu6050_ReadSensorDataTask(void *arg)
+static void mpu6050_ReadSensorDataThread(void *arg)
 {
     bool sensor_read_successful = false;
     while (1)

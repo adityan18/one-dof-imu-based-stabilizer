@@ -15,7 +15,7 @@
 /* osMessage Queue used to transfer raw sensor data for processing and actuation */
 osMessageQueueId_t sensor_to_actuator_raw_queue = NULL;
 /* osMessage Queue used to transfer processed sensor to logger */
-osMessageQueueId_t sensor_to_actuator_processed_queue = NULL;
+osMessageQueueId_t control_to_logger_processed_queue = NULL;
 
 /************************ P R O T O T Y P E ************************/
 /**
@@ -104,11 +104,11 @@ static void init_OsQueues(void)
     osMessageQueueAttr_t sensor_to_actuator_raw_queue_attr = {
         .name = "sensor_to_actuator_raw_queue",
     };
-    osMessageQueueAttr_t sensor_to_actuator_processed_queue_attr = {
-        .name = "sensor_to_actuator_processed_queue",
+    osMessageQueueAttr_t control_to_logger_processed_queue_attr = {
+        .name = "control_to_logger_processed_queue",
     };
     sensor_to_actuator_raw_queue =
         osMessageQueueNew(10, sizeof(pid_sensor_data_queue_t), &sensor_to_actuator_raw_queue_attr);
-    sensor_to_actuator_processed_queue =
-        osMessageQueueNew(10, sizeof(pid_sensor_data_queue_t), &sensor_to_actuator_processed_queue_attr);
+    control_to_logger_processed_queue =
+        osMessageQueueNew(10, sizeof(pid_sensor_data_queue_t), &control_to_logger_processed_queue_attr);
 }
