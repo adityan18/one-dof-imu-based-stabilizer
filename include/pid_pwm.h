@@ -2,6 +2,7 @@
 #define PID_PWM
 
 #include "pid_mpu6050.h"
+#include <stdbool.h>
 
 #define SERVO_PWM_TP       20000u /* 20 ms */
 #define SERVO_CLOCK_FACTOR 84u    /* 16 MHz / 16 = 1 MHz timer clock, so 1 count = 1 us */
@@ -29,5 +30,9 @@ typedef struct
  *
  */
 bool pid_pwm_Init(void);
+
+#ifdef UNIT_TEST
+uint32_t pid_pwm_GeneratePwmSignal_ForTest(pid_controller_params_t *params, mpu6050_processed_data_t *processed_data);
+#endif
 
 #endif /* PID_PWM */
