@@ -1,14 +1,21 @@
 #ifndef PID_MPU6050
 #define PID_MPU6050
 
-#include "stm32f4xx_hal.h"
+#ifndef UNIT_TEST
+    #include "stm32f4xx_hal.h"
+#endif
 
-#include <Driver_I2C.h>
+#ifndef UNIT_TEST
+    #include <Driver_I2C.h>
+#endif
+
 #include <stdint.h>
 #include <string.h>
 
 /* I2C Configurations */
+#ifndef UNIT_TEST
 extern ARM_DRIVER_I2C Driver_I2C1;
+#endif
 
 /* Standard mode (100 kHz) */
 #define I2C_BUS_SPEED ARM_I2C_BUS_SPEED_STANDARD
